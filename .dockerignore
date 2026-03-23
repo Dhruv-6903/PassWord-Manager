@@ -1,0 +1,21 @@
+# Git internals
+.git
+.gitignore
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+
+# Build artifacts
+dist/
+build/
+
+# Tests
+test_password_analyzer.py
+
+# Editor / OS artefacts
+.DS_Store
+*.swp
