@@ -135,6 +135,121 @@ fluffy123
 
 ---
 
+## Deployment
+
+### Option 1 — Run directly (no install)
+
+The simplest way to use the tool on any machine that has Python 3.9+:
+
+```bash
+# 1. Clone the repo
+git clone https://github.com/Dhruv-6903/PassWord-Manager.git
+cd PassWord-Manager
+
+# 2. Install dependencies
+pip install -r requirements.txt
+
+# 3. Run
+python password_strength_analyzer.py analyze -p "MyP@ss2023"
+python password_strength_analyzer.py --gui
+```
+
+---
+
+### Option 2 — Install as a system command (`pip install .`)
+
+`pyproject.toml` turns the tool into a proper Python package and registers a
+`password-analyzer` command that works from anywhere on your system.
+
+```bash
+# From inside the cloned repo:
+pip install .
+
+# Now available globally:
+password-analyzer analyze -p "Hunter2!"
+password-analyzer generate --name Alice --pet Fluffy -o wordlist.txt
+password-analyzer --gui
+```
+
+To uninstall:
+
+```bash
+pip uninstall password-strength-analyzer
+```
+
+> **Tip — use `pipx` to keep dependencies isolated:**
+>
+> ```bash
+> pipx install .
+> ```
+
+---
+
+### Option 3 — Docker (CLI, no GUI)
+
+Requires [Docker](https://docs.docker.com/get-docker/) to be installed.
+
+**Build the image:**
+
+```bash
+docker build -t password-analyzer .
+```
+
+**Analyze a password:**
+
+```bash
+docker run --rm password-analyzer analyze -p "MyP@ss2023"
+```
+
+**Generate a wordlist and save it to your current directory:**
+
+```bash
+docker run --rm -v "$PWD":/data password-analyzer generate \
+    --name Alice --surname Smith --pet Fluffy \
+    --dob 1990-05-20 --city London \
+    --year-start 2015 --year-end 2025 \
+    -o /data/wordlist.txt
+```
+
+> The `-v "$PWD":/data` flag mounts your current directory inside the container
+> so the exported `wordlist.txt` appears in your working folder.
+
+---
+
+### Option 4 — Standalone executable (PyInstaller)
+
+Creates a single binary file that runs without Python installed — ideal for
+sharing with people who don't have a Python environment.
+
+```bash
+# Install PyInstaller
+pip install pyinstaller
+
+# Build (CLI only; GUI requires a display)
+pyinstaller --onefile --name password-analyzer password_strength_analyzer.py
+
+# The executable is created at dist/password-analyzer
+./dist/password-analyzer analyze -p "MyP@ss2023"
+```
+
+> On Windows the binary will be `dist\password-analyzer.exe`.
+
+---
+
+### Platform notes
+
+| Platform | CLI | GUI |
+|----------|-----|-----|
+| Linux (desktop) | ✅ | ✅ |
+| macOS | ✅ | ✅ |
+| Windows | ✅ | ✅ |
+| Linux (headless / Docker / CI) | ✅ | ❌ (no display) |
+
+The GUI (`--gui`) requires a graphical display. On headless servers use the CLI
+or Docker instead.
+
+---
+
 ## Running Tests
 
 ```bash
@@ -148,5 +263,8 @@ python -m pytest test_password_analyzer.py -v
 | File | Description |
 |------|-------------|
 | `password_strength_analyzer.py` | Main tool (analysis + wordlist generator + CLI + GUI) |
+| `pyproject.toml` | Package metadata & `password-analyzer` CLI entry point |
 | `requirements.txt` | Python dependencies |
+| `Dockerfile` | Container image for CLI deployment |
+| `.dockerignore` | Files excluded from the Docker build context |
 | `test_password_analyzer.py` | Unit tests |
